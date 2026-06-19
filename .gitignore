@@ -1,0 +1,13 @@
+# 编辑器 / 工具本地配置
+.claude/
+.vscode/
+.idea/
+
+# 系统文件
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# 依赖 / 构建
+node_modules/
+dist/

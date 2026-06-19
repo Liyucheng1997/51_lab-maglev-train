@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGLEV · 磁悬浮列车仿真</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- ===== HUD ===== -->
+  <div id="hud">
+    <!-- 顶部标题 -->
+    <header class="brand">
+      <div class="logo">⊿ MAGLEV</div>
+      <div class="sub">磁悬浮列车 · 实时物理仿真</div>
+    </header>
+
+    <!-- 左上：状态机 -->
+    <div class="panel state-panel">
+      <div class="kpi">
+        <span class="label">运行状态 / STATUS</span>
+        <span id="status" class="value status">系统待机</span>
+      </div>
+      <div class="bar"><div id="liftBar" class="bar-fill"></div></div>
+      <div class="kpi small">
+        <span class="label">悬浮间隙 GAP</span>
+        <span><b id="gap">0</b> mm</span>
+      </div>
+      <div class="kpi small">
+        <span class="label">推进功率 POWER</span>
+        <span><b id="power">0.0</b> MW</span>
+      </div>
+      <div class="kpi small">
+        <span class="label">推力 THRUST</span>
+        <span><b id="thrust">0</b> kN</span>
+      </div>
+      <div class="kpi small">
+        <span class="label">加速度 ACCEL</span>
+        <span><b id="accel">0.00</b> m/s²</span>
+      </div>
+      <div class="kpi small">
+        <span class="label">横向 G-FORCE</span>
+        <span><b id="gforce">0.00</b> g</span>
+      </div>
+      <div class="kpi small">
+        <span class="label">里程 DISTANCE</span>
+        <span><b id="dist">0.0</b> km</span>
+      </div>
+    </div>
+
+    <!-- 右下：速度环 -->
+    <div class="speedo">
+      <svg viewBox="0 0 200 200">
+        <circle class="ring-bg" cx="100" cy="100" r="86" />
+        <circle id="ringFill" class="ring-fg" cx="100" cy="100" r="86" />
+      </svg>
+      <div class="readout">
+        <div id="speed" class="spd">0</div>
+        <div class="unit">km/h</div>
+      </div>
+    </div>
+
+    <!-- 底部：控制 -->
+    <div class="controls">
+      <button id="btnThrottle" class="btn primary">▶ 启动 / 加速</button>
+      <button id="btnBrake" class="btn">■ 制动</button>
+      <button id="btnSus" class="btn">⇅ 悬浮: EDS</button>
+      <button id="btnCam" class="btn">◉ 视角: 自由</button>
+      <button id="btnField" class="btn active">⚡ 磁场: 开</button>
+    </div>
+
+    <div class="hint">
+      操作：<b>W</b>/<b>↑</b> 加速 · <b>S</b>/<b>↓</b> 制动 · <b>C</b> 切换视角 · 鼠标拖拽旋转(自由视角)
+    </div>
+  </div>
+
+  <div id="loading">正在装载磁悬浮系统…</div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

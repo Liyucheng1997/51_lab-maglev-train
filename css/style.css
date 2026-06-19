@@ -1,0 +1,85 @@
+:root{
+  --cyan:#19e3ff;
+  --cyan-dim:#0b8aa0;
+  --amber:#ffb020;
+  --bg:#04070e;
+  --panel:rgba(8,18,30,.55);
+  --line:rgba(25,227,255,.25);
+  --text:#cfeefb;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);
+  font-family:"Segoe UI","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--text);user-select:none}
+#scene{position:fixed;inset:0;display:block}
+
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hud .panel,#hud button{pointer-events:auto}
+
+/* 标题 */
+.brand{position:absolute;top:22px;left:28px}
+.logo{font-size:30px;font-weight:800;letter-spacing:4px;
+  color:#fff;text-shadow:0 0 18px var(--cyan),0 0 4px var(--cyan)}
+.brand .sub{font-size:12px;letter-spacing:3px;color:var(--cyan);opacity:.8;margin-top:2px}
+
+/* 通用面板 */
+.panel{background:var(--panel);border:1px solid var(--line);
+  border-radius:12px;padding:16px 18px;backdrop-filter:blur(8px);
+  box-shadow:0 0 30px rgba(0,0,0,.5),inset 0 0 30px rgba(25,227,255,.05)}
+
+.state-panel{position:absolute;top:96px;left:28px;width:240px}
+.kpi{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0}
+.kpi .label{font-size:10px;letter-spacing:1.5px;color:#7fb6c9;text-transform:uppercase}
+.kpi.small{font-size:13px}
+.kpi b{color:#fff;font-size:15px;font-variant-numeric:tabular-nums}
+.value.status{font-size:15px;font-weight:700;color:var(--amber);
+  text-shadow:0 0 10px rgba(255,176,32,.6)}
+.status.lev{color:var(--cyan);text-shadow:0 0 12px var(--cyan)}
+
+.bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);
+  overflow:hidden;margin:8px 0 12px}
+.bar-fill{height:100%;width:0%;border-radius:4px;
+  background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));
+  box-shadow:0 0 12px var(--cyan);transition:width .15s linear}
+
+/* 速度环 */
+.speedo{position:absolute;right:36px;bottom:120px;width:230px;height:230px}
+.speedo svg{width:100%;height:100%;transform:rotate(135deg)}
+.ring-bg{fill:none;stroke:rgba(25,227,255,.12);stroke-width:10}
+.ring-fg{fill:none;stroke:var(--cyan);stroke-width:10;stroke-linecap:round;
+  stroke-dasharray:405;stroke-dashoffset:405;
+  filter:drop-shadow(0 0 8px var(--cyan));transition:stroke-dashoffset .1s linear}
+.speedo .readout{position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
+.spd{font-size:62px;font-weight:800;line-height:1;color:#fff;
+  font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--cyan)}
+.speedo .unit{font-size:13px;letter-spacing:3px;color:var(--cyan);margin-top:4px}
+
+/* 控制按钮 */
+.controls{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);
+  display:flex;gap:12px}
+.btn{font-family:inherit;font-size:13px;letter-spacing:1px;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:9px;
+  padding:11px 18px;cursor:pointer;backdrop-filter:blur(8px);
+  transition:all .15s}
+.btn:hover{border-color:var(--cyan);color:#fff;box-shadow:0 0 14px rgba(25,227,255,.35)}
+.btn.active{border-color:var(--cyan);color:#fff;background:rgba(25,227,255,.12)}
+.btn.primary{border-color:var(--cyan);color:#fff;
+  background:linear-gradient(180deg,rgba(25,227,255,.18),rgba(25,227,255,.05))}
+
+.hint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:#6a8a99;letter-spacing:.5px;white-space:nowrap}
+.hint b{color:var(--cyan)}
+
+#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:var(--bg);color:var(--cyan);font-size:18px;letter-spacing:3px;z-index:50;
+  transition:opacity .6s}
+#loading.hide{opacity:0;pointer-events:none}
+
+@media (max-width:720px){
+  .speedo{width:170px;height:170px;bottom:96px;right:14px}
+  .spd{font-size:46px}
+  .state-panel{width:200px;left:12px;top:84px}
+  .controls{flex-wrap:wrap;justify-content:center;width:96%;gap:8px}
+  .brand{left:14px}
+}
