@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGLEV · 磁悬浮列车仿真</title>
+  <title>磁悬浮列车仿真 · Maglev Sim</title>
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
   {
@@ -17,74 +17,162 @@
 <body>
   <canvas id="scene"></canvas>
 
-  <!-- ===== HUD ===== -->
   <div id="hud">
-    <!-- 顶部标题 -->
-    <header class="brand">
-      <div class="logo">⊿ MAGLEV</div>
-      <div class="sub">磁悬浮列车 · 实时物理仿真</div>
+    <!-- ================= 顶栏 ================= -->
+    <header id="topbar" class="glass">
+      <div class="brand">
+        <div class="logo">MAGLEV<span>SIM</span></div>
+        <div class="sub">磁悬浮列车系统级仿真</div>
+      </div>
+      <div class="seg" id="sysSel" title="悬浮制式">
+        <button data-v="EMS" class="on">EMS 常导</button>
+        <button data-v="EDS">EDS 超导</button>
+      </div>
+      <div class="linebox">
+        <div class="linename" id="lineName">—</div>
+        <canvas id="lineMap"></canvas>
+      </div>
+      <div class="clock">
+        <div class="t"><span id="simClock">0:00</span><small id="phaseTag">停站</small></div>
+        <div class="seg small" id="speedSel" title="仿真倍速">
+          <button data-v="0">❚❚</button>
+          <button data-v="1" class="on">×1</button>
+          <button data-v="3">×3</button>
+          <button data-v="10">×10</button>
+        </div>
+      </div>
     </header>
 
-    <!-- 左上：状态机 -->
-    <div class="panel state-panel">
-      <div class="kpi">
-        <span class="label">运行状态 / STATUS</span>
-        <span id="status" class="value status">系统待机</span>
+    <!-- ================= 左侧面板 ================= -->
+    <aside id="left" class="glass">
+      <nav class="tabs" id="tabs">
+        <button data-tab="ops" class="on">运行</button>
+        <button data-tab="lev">悬浮</button>
+        <button data-tab="lsm">推进</button>
+        <button data-tab="dyn">动力学</button>
+        <button data-tab="theory">原理</button>
+      </nav>
+
+      <section class="tab on" id="tab-ops">
+        <div class="kv big"><span>运行阶段</span><b id="opsPhase">—</b></div>
+        <div class="grid2">
+          <div class="kv"><span>驾驶模式</span><b id="opsMode">ATO</b></div>
+          <div class="kv"><span>运行方向</span><b id="opsDir">→</b></div>
+          <div class="kv"><span>前方车站</span><b id="opsNext">—</b></div>
+          <div class="kv"><span>距停车点</span><b id="opsDist">—</b></div>
+          <div class="kv"><span>ATO 目标速度</span><b id="opsVref">—</b></div>
+          <div class="kv"><span>线路限速 SSP</span><b id="opsSsp">—</b></div>
+          <div class="kv"><span>ATP 防护速度</span><b id="opsAtp">—</b></div>
+          <div class="kv"><span>计划/实际运行</span><b id="opsTime">—</b></div>
+          <div class="kv"><span>当前线形</span><b id="opsGeom">—</b></div>
+          <div class="kv"><span>坡度 / 超高</span><b id="opsGrade">—</b></div>
+          <div class="kv"><span>未平衡横向加速度</span><b id="opsAq">—</b></div>
+          <div class="kv"><span>本次最高速度</span><b id="opsVmax">—</b></div>
+        </div>
+        <h4>事件记录</h4>
+        <ul id="events" class="events"></ul>
+      </section>
+
+      <section class="tab" id="tab-lev">
+        <canvas id="levCanvas" class="schem"></canvas>
+        <div class="grid2" id="levKV"></div>
+        <h4 id="gapBarsTitle">各模块悬浮间隙</h4>
+        <div id="gapBars" class="gapbars"></div>
+        <canvas id="levCurve" class="schem short"></canvas>
+      </section>
+
+      <section class="tab" id="tab-lsm">
+        <canvas id="lsmStrip" class="schem short"></canvas>
+        <div class="grid2" id="lsmKV"></div>
+        <div class="row2">
+          <canvas id="phasor" class="schem sq"></canvas>
+          <canvas id="traction" class="schem sq"></canvas>
+        </div>
+      </section>
+
+      <section class="tab" id="tab-dyn">
+        <h4>纵向受力分解</h4>
+        <canvas id="forceBars" class="schem"></canvas>
+        <div class="grid2" id="dynKV"></div>
+        <h4>能量</h4>
+        <div class="grid2" id="energyKV"></div>
+      </section>
+
+      <section class="tab" id="tab-theory">
+        <div id="theory" class="theory"></div>
+      </section>
+    </aside>
+    <button id="toggleLeft" class="edge-btn" title="收起/展开面板">◀</button>
+
+    <!-- ================= 右侧：速度表 ================= -->
+    <aside id="right">
+      <canvas id="speedo"></canvas>
+      <div class="glass mini">
+        <div class="kv"><span>加速度</span><b id="kA">0.00 m/s²</b></div>
+        <div class="kv"><span>LSM 推力</span><b id="kF">0 kN</b></div>
+        <div class="kv"><span>电网功率</span><b id="kP">0.0 MW</b></div>
+        <div class="kv"><span id="kGapL">悬浮间隙</span><b id="kGap">— mm</b></div>
+        <div class="kv"><span>定子频率</span><b id="kFreq">0 Hz</b></div>
+        <div class="kv"><span>车体振动 RMS</span><b id="kAz">0.00 m/s²</b></div>
       </div>
-      <div class="bar"><div id="liftBar" class="bar-fill"></div></div>
-      <div class="kpi small">
-        <span class="label">悬浮间隙 GAP</span>
-        <span><b id="gap">0</b> mm</span>
+    </aside>
+
+    <!-- ================= 控制栏 ================= -->
+    <div id="controls" class="glass">
+      <div class="seg" id="modeSel">
+        <button data-v="ATO" class="on">ATO 自动</button>
+        <button data-v="MAN">手动</button>
       </div>
-      <div class="kpi small">
-        <span class="label">推进功率 POWER</span>
-        <span><b id="power">0.0</b> MW</span>
+      <div class="lever" id="leverBox">
+        <span>制动</span>
+        <input type="range" id="lever" min="-100" max="100" step="5" value="0" />
+        <span>牵引</span>
+        <b id="leverVal">0%</b>
       </div>
-      <div class="kpi small">
-        <span class="label">推力 THRUST</span>
-        <span><b id="thrust">0</b> kN</span>
+      <button class="btn" id="btnLev" title="EMS：起浮 / 落车">⇅ 起浮</button>
+      <button class="btn" id="btnRev" title="停车时换向">⇄ 换向</button>
+      <select id="camSel" title="视角"></select>
+      <button class="btn on" id="btnField" title="显示定子行波与感应电流">⚡ 磁场</button>
+      <button class="btn" id="btnCut" title="车体半透明，显示悬浮/导向磁铁">◫ 剖视</button>
+      <select id="magSel" title="间隙视觉放大">
+        <option value="1">间隙 ×1（真实）</option>
+        <option value="5">间隙 ×5</option>
+        <option value="20">间隙 ×20</option>
+      </select>
+      <select id="todSel" title="光照">
+        <option value="day">白天</option>
+        <option value="dusk">黄昏</option>
+        <option value="night">夜间</option>
+      </select>
+      <div class="dropdown">
+        <button class="btn warn" id="btnFault">⚠ 故障注入</button>
+        <div class="menu glass" id="faultMenu"></div>
       </div>
-      <div class="kpi small">
-        <span class="label">加速度 ACCEL</span>
-        <span><b id="accel">0.00</b> m/s²</span>
-      </div>
-      <div class="kpi small">
-        <span class="label">横向 G-FORCE</span>
-        <span><b id="gforce">0.00</b> g</span>
-      </div>
-      <div class="kpi small">
-        <span class="label">里程 DISTANCE</span>
-        <span><b id="dist">0.0</b> km</span>
+      <div class="dropdown">
+        <button class="btn" id="btnSet">⚙ 参数</button>
+        <div class="menu glass wide" id="setMenu">
+          <label>线路最高速度 <b id="vCapVal">—</b><input type="range" id="vCap" min="100" max="600" step="5" /></label>
+          <label>载客率 <b id="loadVal">60%</b><input type="range" id="load" min="0" max="100" step="5" value="60" /></label>
+          <label>横风（左→右 +）<b id="windVal">0 m/s</b><input type="range" id="wind" min="-30" max="30" step="1" value="0" /></label>
+          <label>轨道不平顺等级 <b id="irrVal">正常</b><input type="range" id="irr" min="0" max="4" step="1" value="1" /></label>
+          <label>停站时间 <b id="dwellVal">45 s</b><input type="range" id="dwell" min="10" max="120" step="5" value="45" /></label>
+          <label>观察车辆 <b id="carVal">1</b><input type="range" id="car" min="1" max="3" step="1" value="1" /></label>
+        </div>
       </div>
     </div>
 
-    <!-- 右下：速度环 -->
-    <div class="speedo">
-      <svg viewBox="0 0 200 200">
-        <circle class="ring-bg" cx="100" cy="100" r="86" />
-        <circle id="ringFill" class="ring-fg" cx="100" cy="100" r="86" />
-      </svg>
-      <div class="readout">
-        <div id="speed" class="spd">0</div>
-        <div class="unit">km/h</div>
-      </div>
-    </div>
+    <!-- ================= 底部曲线 ================= -->
+    <section id="dock" class="glass">
+      <div class="plot"><canvas id="chartVS"></canvas></div>
+      <div class="plot"><canvas id="chartGap"></canvas></div>
+      <div class="plot"><canvas id="chartF"></canvas></div>
+    </section>
+    <button id="toggleDock" class="edge-btn dockbtn" title="收起/展开曲线">▼</button>
 
-    <!-- 底部：控制 -->
-    <div class="controls">
-      <button id="btnThrottle" class="btn primary">▶ 启动 / 加速</button>
-      <button id="btnBrake" class="btn">■ 制动</button>
-      <button id="btnSus" class="btn">⇅ 悬浮: EDS</button>
-      <button id="btnCam" class="btn">◉ 视角: 自由</button>
-      <button id="btnField" class="btn active">⚡ 磁场: 开</button>
-    </div>
-
-    <div class="hint">
-      操作：<b>W</b>/<b>↑</b> 加速 · <b>S</b>/<b>↓</b> 制动 · <b>C</b> 切换视角 · 鼠标拖拽旋转(自由视角)
-    </div>
+    <div id="toast"></div>
   </div>
 
-  <div id="loading">正在装载磁悬浮系统…</div>
+  <div id="loading"><div class="spin"></div><div>正在构建线路与车辆模型…</div></div>
 
   <script type="module" src="js/main.js"></script>
 </body>

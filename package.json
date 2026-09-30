@@ -1,0 +1,13 @@
+{
+  "name": "maglev-sim",
+  "version": "1.1.0",
+  "private": true,
+  "description": "磁悬浮列车系统级仿真（EMS/EDS 悬浮、长定子 LSM、ATO/ATP、多体动力学）",
+  "type": "module",
+  "scripts": {
+    "start": "python tools/serve.py 8000",
+    "test": "node --test tests/*.test.mjs",
+    "trip": "node tools/trip.mjs",
+    "faults": "node tools/faults.mjs"
+  }
+}
